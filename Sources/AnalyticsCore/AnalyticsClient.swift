@@ -1,11 +1,26 @@
 import Foundation
 import XCTestDynamicOverlay
 
-public struct AnalyticsClient {
+public struct AnalyticsClient: Sendable {
 	public var sendAnalytics: @Sendable (AnalyticsData) -> Void
 
 	public init(sendAnalytics: @escaping @Sendable (AnalyticsData) -> Void) {
 		self.sendAnalytics = sendAnalytics
+	}
+}
+
+extension AnalyticsClient {
+	/// Sends a single piece of analytics. Handy from view models and other non-TCA code:
+	///
+	///     @Dependency(\.analyticsClient) var analyticsClient
+	///     analyticsClient.send("LoginButtonTapped")
+	public func send(_ data: AnalyticsData) {
+		sendAnalytics(data)
+	}
+
+	/// Sends each piece of analytics in order.
+	public func send(_ data: [AnalyticsData]) {
+		data.forEach { sendAnalytics($0) }
 	}
 }
 

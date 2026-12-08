@@ -1,4 +1,4 @@
-import ComposableArchitecture
+import Dependencies
 
 extension AnalyticsClient: DependencyKey {
 	public static let liveValue: AnalyticsClient = .unimplemented
